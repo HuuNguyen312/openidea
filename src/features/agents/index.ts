@@ -171,6 +171,7 @@ function trackTabIcons(): () => void {
   });
 }
 
+const CLAUDE_SESSIONS_WINDOW = "claudeSessions";
 /** A lightweight editor window has agents only once it shows a conversation. */
 const agentsHere = () => !auxiliaryWindow() || useAgents.getState().loaded;
 
@@ -272,6 +273,16 @@ export function activate(): () => void {
         );
         return n || null;
       },
+    }),
+    registerToolWindow({
+      id: CLAUDE_SESSIONS_WINDOW,
+      title: "Claude Sessions",
+      icon: "agent-claude",
+      anchor: "right",
+      order: 0.6,
+      stripe: "onUse",
+      component: lazyComponent(() => import("./ClaudeSessionsView").then((m) => m.ClaudeSessionsView)),
+      headerActions: lazyComponent(() => import("./ClaudeSessionsView").then((m) => m.ClaudeSessionsHeaderActions)),
     }),
     registerOverlay({
       id: "agents.importSessions",
@@ -626,6 +637,16 @@ export function activate(): () => void {
           const group = typeof arg === "object" && arg && "group" in arg ? arg.group : undefined;
           openHome(typeof arg === "string" ? arg : undefined, typeof group === "string" ? group : undefined);
         },
+      },
+      {
+        id: "agents.claudeSessions",
+        title: "Claude Sessions",
+        description: "Every Claude Code session of the project, including those started in a terminal.",
+        category: "Agents",
+        icon: "agent-claude",
+        when: "projectOpen",
+        keywords: ["claude", "claude code", "session", "history", "chat history", "resume"],
+        run: () => toolWindowService().show(CLAUDE_SESSIONS_WINDOW, true),
       },
       {
         id: "agents.refreshModels",
