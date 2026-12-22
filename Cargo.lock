@@ -4743,6 +4743,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ide-gitlab"
+version = "0.1.62"
+dependencies = [
+ "ide-core",
+ "ide-vcs",
+ "serde",
+ "serde_json",
+ "specta",
+ "tracing",
+]
+
+[[package]]
 name = "ide-heap"
 version = "0.1.62"
 dependencies = [
@@ -4795,6 +4807,7 @@ dependencies = [
  "ide-extension",
  "ide-flutter",
  "ide-github",
+ "ide-gitlab",
  "ide-heap",
  "ide-http",
  "ide-index",

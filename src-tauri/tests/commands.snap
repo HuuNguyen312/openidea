@@ -461,6 +461,10 @@ gh_project_account_status                    outside_restricted project_host bin
 gh_set_project_account                       outside_restricted project_host bindings async
 git_credential_forget                        always             desktop      bindings sync
 git_credentials                              always             desktop      bindings sync
+glab_api                                     trusted            project_host bindings async
+glab_availability                            trusted            project_host bindings async
+glab_mr_checkout                             trusted            project_host bindings async
+glab_mr_prepare_diff                         trusted            project_host bindings async
 gradle_dependencies                          trusted            project_host bindings async
 gradle_link_projects                         trusted            project_host bindings async
 gradle_published_catalog                     trusted            project_host bindings async

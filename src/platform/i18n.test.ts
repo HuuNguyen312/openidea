@@ -338,6 +338,8 @@ describe("catalogs", () => {
     // Apple platforms, the sections of the Xcode project wizard.
     "iOS",
     "macOS",
+    // GitLab's product name, the category of its actions.
+    "GitLab",
     // GitHub's product name, the title of its tool window.
     "GitHub Actions",
     "Visual Studio",

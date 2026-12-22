@@ -124,6 +124,29 @@ pub fn find_gh_in(explicit: Option<&Path>, search: &OsStr, fallbacks: &[&str]) -
     fallbacks.iter().map(PathBuf::from).find(|p| is_executable(p))
 }
 
+const GLAB_FALLBACK_PATHS: &[&str] = if cfg!(windows) {
+    &[r"C:\Program Files\glab\glab.exe", r"C:\Program Files (x86)\glab\glab.exe"]
+} else {
+    &["/opt/homebrew/bin/glab", "/usr/local/bin/glab", "/usr/bin/glab", "/snap/bin/glab"]
+};
+
+/// Locates the GitLab CLI `glab` across `OPENIDEA_GLAB`, [`search_path`], the per-user
+/// Windows install folder and standard OS install locations.
+pub fn find_glab_executable() -> Option<PathBuf> {
+    let explicit = std::env::var_os("OPENIDEA_GLAB").map(PathBuf::from);
+    if let Some(explicit) = explicit.filter(|p| is_executable(p)) {
+        return Some(explicit);
+    }
+    if let Some(found) = find_command("glab", &search_path(), Path::new("")) {
+        return Some(found);
+    }
+    // winget's per-user install, which a process started before it may not have on `PATH`.
+    let per_user = std::env::var_os("LOCALAPPDATA")
+        .filter(|_| cfg!(windows))
+        .map(|d| PathBuf::from(d).join("Programs").join("glab").join("glab.exe"));
+    per_user.into_iter().chain(GLAB_FALLBACK_PATHS.iter().map(PathBuf::from)).find(|p| is_executable(p))
+}
+
 fn is_executable(path: &Path) -> bool {
     crate::process::file_kind(path).1
 }

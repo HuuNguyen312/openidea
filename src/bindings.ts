@@ -1297,6 +1297,12 @@ export const commands = {
 	gitCredentialForget: (key: string) => __TAURI_INVOKE<void>("git_credential_forget", { key }),
 	/**  Settings › Git › Saved credentials: `scheme://host` of every saved entry. */
 	gitCredentials: () => __TAURI_INVOKE<string[]>("git_credentials"),
+	/**  A GitLab REST / GraphQL call through `glab api`; returns the response body. */
+	glabApi: (repo: string | null, request: GlApiRequest) => typedError<string, IdeError>(__TAURI_INVOKE("glab_api", { repo, request })),
+	glabAvailability: (repo: string | null) => typedError<GlAvailability, IdeError>(__TAURI_INVOKE("glab_availability", { repo })),
+	glabMrCheckout: (repo: string | null, request: RequestId, iid: number, onOutput: Channel<string>) => typedError<null, IdeError>(__TAURI_INVOKE("glab_mr_checkout", { repo, request, iid, onOutput })),
+	/**  Fetches what is missing to diff a merge request locally; returns the revisions to compare. */
+	glabMrPrepareDiff: (repo: string | null, request: RequestId, iid: number, headSha: string, baseSha: string, targetBranch: string, pathWithNamespace: string, onOutput: Channel<string>) => typedError<MrDiffRevisions, IdeError>(__TAURI_INVOKE("glab_mr_prepare_diff", { repo, request, iid, headSha, baseSha, targetBranch, pathWithNamespace, onOutput })),
 	/**  The resolved dependency tree of a Gradle project for one configuration (Dependency Analyzer). */
 	gradleDependencies: (gradlePath: string, configuration: string, offline: boolean, request: RequestId, buildDir: string | null) => typedError<GradleDependency[], IdeError>(__TAURI_INVOKE("gradle_dependencies", { gradlePath, configuration, offline, request, buildDir })),
 	gradleLinkProjects: (paths: string[]) => typedError<BuildModel, IdeError>(__TAURI_INVOKE("gradle_link_projects", { paths })),
@@ -12857,6 +12863,46 @@ export type GithubSettings = {
 	account?: string,
 };
 
+/**
+ *  A GitLab API call through `glab api`: REST v4 (`projects/<id>/merge_requests`, glab fills
+ *  in `:fullpath`-style placeholders from the project's remote) or GraphQL (`graphql`).
+ */
+export type GlApiRequest = {
+	/**  `GET`, `POST`, `PUT`, `DELETE`. */
+	method: string,
+	endpoint: string,
+	/**  JSON request body, sent on stdin. */
+	body: string | null,
+	/**  Follow REST pages; the result is the array of all pages' items. */
+	paginate: boolean,
+};
+
+/**  Whether merge requests can be shown for the project, and why not. */
+export type GlAvailability = { kind: "ready"; project: GlProject; 
+/**  The signed-in user's username. */
+username: string | null } | 
+/**  No `glab` executable was found. */
+{ kind: "notInstalled" } | 
+/**  `glab auth login` has not been run for the host (or the token expired). */
+{ kind: "notLoggedIn"; message: string } | 
+/**  The project has no GitLab remote (or is not a git repository). */
+{ kind: "notGitLab"; message: string } | { kind: "error"; message: string };
+
+/**  The GitLab project the repository's remote points at. */
+export type GlProject = {
+	id: number,
+	/**  `group/subgroup/name`. */
+	pathWithNamespace: string,
+	webUrl: string,
+	defaultBranch: string | null,
+	/**  `merge`, `rebase_merge` or `ff`. */
+	mergeMethod: string,
+	/**  `never`, `always`, `default_on` or `default_off`. */
+	squashOption: string,
+	/**  The signed-in user's access level (10 guest … 50 owner), 0 when unknown. */
+	accessLevel: number,
+};
+
 /**  Appearance › Glass: translucent, blurred surfaces that let the background image show. */
 export type GlassSettings = {
 	enabled?: boolean,
@@ -16780,6 +16826,17 @@ export type MoveInfo = {
 
 /**  The kind of element Move (F6) would move, as java-analyzer reports it. */
 export type MoveKind = "type" | "staticMember" | "instanceMethod";
+
+/**  Revisions to diff a merge request's files with, present in the local repository. */
+export type MrDiffRevisions = {
+	/**  GitLab's `diff_refs.base_sha` (the merge base), else the merge base computed locally. */
+	base: string,
+	head: string,
+	/**  Changed files with rename information. */
+	files: ChangedFile[],
+	/**  Worktree root the file paths are relative to. */
+	root: IpcPath,
+};
 
 /**
  *  A named set of files: `file:src//*.ts && !file:*.test.ts` (project-relative path patterns

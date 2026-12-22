@@ -49,6 +49,7 @@ import { activate as web } from "./web";
 import { activate as analysis } from "./analysis";
 import { activate as services } from "./services";
 import { activate as github } from "./github";
+import { activate as gitlab } from "./gitlab";
 import { activate as httpClient } from "./http-client";
 import { activate as cucumber } from "./cucumber";
 import { activate as pytest } from "./pytest";
@@ -117,6 +118,7 @@ const features: Array<[string, Activate]> = [
   ["analysis", analysis],
   ["services", services],
   ["github", github],
+  ["gitlab", gitlab],
   ["http-client", httpClient],
   ["cucumber", cucumber],
   ["pytest", pytest],
