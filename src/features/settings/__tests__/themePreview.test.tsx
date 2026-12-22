@@ -51,28 +51,28 @@ describe("Settings › Appearance › Theme preview", () => {
 
   it("goes back to the selected theme when it is picked again", () => {
     renderThemeRow();
-    expect(shown()).toEqual(["light", null]);
+    expect(shown()).toEqual(["dark", null]);
     pick("Solarized Dark");
     expect(shown()).toEqual(["dark", "solarized-dark"]);
-    pick("Islands Light");
-    expect(screen.getByRole("button", { name: "Theme" })).toHaveTextContent("Islands Light");
-    expect(shown()).toEqual(["light", null]);
+    pick("Islands Dark");
+    expect(screen.getByRole("button", { name: "Theme" })).toHaveTextContent("Islands Dark");
+    expect(shown()).toEqual(["dark", null]);
   });
 
   it("goes back to the selected theme after hovering it", () => {
     renderThemeRow();
     pick("Solarized Dark");
     fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-    fireEvent.pointerEnter(within(screen.getByRole("listbox")).getByText("Islands Light"));
-    fireEvent.click(within(screen.getByRole("listbox")).getByText("Islands Light"));
-    expect(shown()).toEqual(["light", null]);
+    fireEvent.pointerEnter(within(screen.getByRole("listbox")).getByText("Islands Dark"));
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("Islands Dark"));
+    expect(shown()).toEqual(["dark", null]);
   });
 
   it("goes back to the selected theme when the page is reset", () => {
     renderThemeRow();
     pick("Solarized Dark");
     act(() => resetPage("appearance"));
-    expect(screen.getByRole("button", { name: "Theme" })).toHaveTextContent("Islands Light");
-    expect(shown()).toEqual(["light", null]);
+    expect(screen.getByRole("button", { name: "Theme" })).toHaveTextContent("Islands Dark");
+    expect(shown()).toEqual(["dark", null]);
   });
 });
